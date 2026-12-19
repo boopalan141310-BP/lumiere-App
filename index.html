@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumiere Security Services | Personnel Onboarding Portal</title>
+    <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#800000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lumiere Portal">
+<link rel="shortcut icon" href="logo.png" type="image/x-icon">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        lss: {
+                            navy: '#1e1360',
+                            indigo: '#1e1b4b',
+                            lightIndigo: '#312e81',
+                            cream: '#f3f6b8',
+                            creamDark: '#e5e8a3',
+                            gold: '#d4d88c'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Smooth transitions */
+        .section-card {
+            transition: all 0.25s ease-in-out;
+        }
+        .section-card:focus-within {
+            box-shadow: 0 10px 25px -5px rgba(30, 19, 96, 0.08), 0 8px 10px -6px rgba(30, 19, 96, 0.04);
+            border-color: #c7d2fe;
+        }
+
+        /* Custom input styling */
+        .form-input {
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #1e1360;
+            box-shadow: 0 0 0 3px rgba(30, 19, 96, 0.12);
+        }
+        .form-input.error {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+        /* Toast notification animation */
+        @keyframes slideIn {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Print styles for Summary / ID Card */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #summaryModal {
+                position: static !important;
+                background: white !important;
+                padding: 0 !important;
+                display: block !important;
+            }
+            #summaryContent {
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .print-break-inside-avoid {
+                break-inside: avoid;
+            }
+        }
+
+
+        /* Responsive onboarding form and upload controls */
+        *, *::before, *::after { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
+        body { overflow-x: hidden; }
+        #dropZone { width: 100%; min-width: 0; touch-action: manipulation; }
+        #dropZone:focus-visible { outline: 3px solid rgba(30,19,96,.25); outline-offset: 3px; }
+        #photoPreviewBox { max-width: 100%; }
+        input, select, textarea, button { max-width: 100%; }
+        @media (max-width: 640px) {
+            header .h-20 { min-height: 68px; height: auto; padding-top: 10px; padding-bottom: 10px; }
+            header img { width: 56px !important; max-width: 56px; height: auto; }
+            header h1 { font-size: 15px; line-height: 1.25; }
+            main { padding-left: 12px !important; padding-right: 12px !important; padding-top: 16px !important; }
+            #onboardingForm { gap: 16px; }
+            .section-card .p-5, .section-card .sm\:p-6 { padding: 16px !important; }
+            .section-card .grid { gap: 14px; }
+            .section-card label { line-height: 1.4; }
+            .form-input, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select, textarea {
+                width: 100%; min-height: 44px; font-size: 16px; 
+            }
+            #dropZone { padding: 20px 12px; }
+            #photoPreviewBox { width: 132px; height: 168px; }
+            #openCameraBtn { width: 100%; justify-content: center; }
+            #cameraContainer { width: 100%; }
+            #cameraContainer > div { flex-wrap: wrap; }
+            #cameraContainer button { flex: 1 1 120px; }
+            #onboardingForm > div:last-of-type { padding: 14px; }
+            #onboardingForm > div:last-of-type button[type="submit"] { width: 100%; min-height: 48px; }
+            #toast { left: 12px; right: 12px; bottom: 12px; }
+            #toast > div { width: 100%; }
+        }
+        @media (min-width: 641px) and (max-width: 900px) {
+            main { padding-left: 20px; padding-right: 20px; }
+        }
+    </style>
+</head>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(registration => {
+        console.log("Service Worker registered:", registration.scope);
+      })
+      .catch(error => {
+        console.error("Service Worker registration failed:", error);
+      });
+  });
+}
+</script>
+<body class="min-h-screen flex flex-col antialiased selection:bg-lss-cream selection:text-lss-navy">
+
+    <!-- Top Branded Header -->
+    <header class="bg-lss-navy text-white shadow-lg sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-4">
+                <!-- Logo & Title -->
+                <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                    <!-- Custom Lumiere Security Services SVG Shield Emblem -->
+                    <div class="flex-shrink-0 bg-white/10 rounded-xl border border-lss-cream/30 shadow-inner">
+                        <img src="./logobg.png" alt="" style="width: 80px;">
+                        <!-- <svg width="46" height="46" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md"> -->
+                          
+                    </div>
+                    <div class="truncate">
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2 truncate">
+                            Lumiere Security Services
+                        </h1>
+                        <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                            <!-- <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-lss-cream text-lss-navy tracking-wide">
+                                PSARA REG. No. 1658/2022
+                            </span> -->
+                            <span class="hidden sm:inline text-xs text-indigo-200 font-medium">
+                                Personnel Onboarding Portal
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Header Actions -->
+                <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+
+                </div>
+            </div>
+        </div>
+        <!-- Accent Bar -->
+        <div class="h-1 bg-gradient-to-r from-lss-cream via-lss-creamDark to-lss-cream"></div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 no-print">
+        
+        <!-- Progress & Draft Status Bar -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+                <div>
+                    <h2 class="text-sm font-bold text-lss-navy uppercase tracking-wider">New Guard Registration</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Complete all mandatory (<span class="text-red-600 font-semibold">*</span>) fields as per PSARA compliance standards.</p>
+                </div>
+                <div class="flex items-center gap-3 self-start sm:self-auto">
+                    <span id="draftStatus" class="inline-flex items-center gap-1.5 text-xs text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        Draft auto-saved
+                    </span>
+                    <button type="button" onclick="resetFormPrompt()" class="text-xs font-medium text-slate-500 hover:text-red-600 underline transition">
+                        Clear Form
+                    </button>
+                </div>
+            </div>
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                <div id="progressBar" class="bg-lss-navy h-2.5 rounded-full transition-all duration-300 ease-out" style="width: 10%"></div>
+            </div>
+            <div class="flex justify-between items-center mt-2 text-[11px] font-medium text-slate-500">
+                <span id="progressText">Completion: 10%</span>
+                <span id="empIdBadge" class="text-lss-navy font-semibold bg-lss-cream/60 px-2 py-0.5 rounded">ID: LSS-2026-001</span>
+            </div>
+        </div>
+
+        <!-- Onboarding Form -->
+        <form id="onboardingForm" novalidate class="space-y-6">
+
+            <!-- SECTION 1: Unit & Designation (Deployment Details) -->
+            <section class="section-card bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50/80 border-b border-slate-200 px-5 sm:px-6 py-4 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-lss-navy text-lss-cream flex items-center justify-center font-bold text-sm shadow-sm">
+                        1
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-lss-navy">Unit & Designation</h3>
+                        <p class="text-xs text-slate-500">Site deployment details </p>
+                    </div>
+                </div>
+
+                <div class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Unit Name Dropdown -->
+                    <div>
+                        <label for="unitName" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Unit Name (Site) <span class="text-red-500">*</span>
+                        </label>
+                        <select id="unitName" name="unitName" required class="form-input w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800">
+                            <option value="">-- Select Deployment Unit --</option>
+                            <option value="Corporate Tech Park - Whitefield">Corporate Tech Park - Whitefield</option>
+                            <option value="Apex Manufacturing Plant">Apex Manufacturing Plant</option>
+                            <option value="Grand Horizon Residency">Grand Horizon Residency</option>
+                            <option value="Metro Logistics Hub">Metro Logistics Hub</option>
+                            <option value="City Central Mall">City Central Mall</option>
+                            <option value="Other / Custom">Other / Custom Unit</option>
+                        </select>
+                        <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+                    </div>
+
+                    <!-- Custom Unit Name (Conditional) -->
+                    <div id="customUnitContainer" class="hidden">
+                        <label for="customUnitName" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Specify Custom Unit Name <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="customUnitName" name="customUnitName" placeholder="Enter client / site name" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                        <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+                    </div>
+
+                    <!-- Designation Dropdown -->
+                    <div>
+                        <label for="designation" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Designation <span class="text-red-500">*</span>
+                        </label>
+                        <select id="designation" name="designation" required class="form-input w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800">
+                            <option value="">-- Select Designation --</option>
+                            <option value="Security Guard">Security Guard</option>
+                            <option value="Senior Security Guard">Senior Security Guard</option>
+                            <option value="Head Guard">Head Guard</option>
+                            <option value="Security Supervisor">Security Supervisor</option>
+                            <option value="Assistant Security Officer (ASO)">Assistant Security Officer (ASO)</option>
+                            <option value="Field Officer">Field Officer</option>
+                            <option value="Lady Guard / Frisking Staff">Lady Guard / Frisking Staff</option>
+                            <option value="CCTV Operator">CCTV Operator</option>
+                            <option value="Bouncer / Gunman">Bouncer / Gunman</option>
+                        </select>
+                        <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+                    </div>
+
+                    <!-- Date of Joining -->
+                    <div>
+                        <label for="doj" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Date of Joining <span class="text-red-500">*</span>
+                        </label>
+                        <input type="date" id="doj" name="doj" required class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-800">
+                        <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+                    </div>
+
+                    <!-- Shift Preference -->
+                    <!-- <div>
+                        <label for="shift" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Shift Preference <span class="text-red-500">*</span>
+                        </label>
+                        <div class="grid grid-cols-3 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="shift" value="Day" class="peer sr-only" checked>
+                                <div class="text-center py-2 px-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium text-slate-600 peer-checked:bg-lss-navy peer-checked:text-white peer-checked:border-lss-navy transition">
+                                    Day
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="shift" value="Night" class="peer sr-only">
+                                <div class="text-center py-2 px-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium text-slate-600 peer-checked:bg-lss-navy peer-checked:text-white peer-checked:border-lss-navy transition">
+                                    Night
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="shift" value="Rotational" class="peer sr-only">
+                                <div class="text-center py-2 px-3 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium text-slate-600 peer-checked:bg-lss-navy peer-checked:text-white peer-checked:border-lss-navy transition">
+                                    Rotational
+                                </div>
+                            </label>
+                        </div>
+                    </div> -->
+
+                    <!-- Employee ID (Auto-generated) -->
+                    <div>
+                        <label for="employeeId" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Employee ID (Auto-generated)
+                        </label>
+                        <input type="text" id="employeeId" name="employeeId" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm font-bold text-lss-navy tracking-wider cursor-not-allowed">
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 2: Personal Details -->
+            <section class="section-card bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50/80 border-b border-slate-200 px-5 sm:px-6 py-4 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-lss-navy text-lss-cream flex items-center justify-center font-bold text-sm shadow-sm">
+                        2
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-lss-navy">Personal Details</h3>
+                        <p class="text-xs text-slate-500">Identity, contact information, and physical attributes</p>
+                    </div>
+                </div>
+
+                <div class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Full Name -->
+                    <div class="md:col-span-2 lg:col-span-2">
+                        <label for="fullName" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Full Name (as per Aadhaar) <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="fullName" name="fullName" required placeholder="e.g., Ramesh Kumar" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                        <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+                    </div>
+
+                    <!-- Father's / Spouse's Name -->
+                    <div>
+                        <label for="fatherName" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Father's / Spouse's Name <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="fatherName" name="fatherName" required placeholder="Enter name" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                        <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+                    </div>
+
+                    <!-- Date of Birth -->
+                    <div>
+                        <label for="dob" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Date of Birth <span class="text-red-500">*</span>
+                        </label>
+                        <input type="date" id="dob" name="dob" required class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                        <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+                    </div>
+
+                    <!-- Auto-calculated Age -->
+                    <div>
+                        <label for="age" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Age (Auto-calculated)
+                        </label>
+                        <input type="text" id="age" name="age" readonly placeholder="Years" class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 text-sm font-medium text-slate-700 cursor-not-allowed">
+                    </div>
+
+                    <!-- Gender -->
+                    <div>
+                        <label for="gender" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Gender <span class="text-red-500">*</span>
+                        </label>
+                        <select id="gender" name="gender" required class="form-input w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm">
+                            <option value="">-- Select Gender --</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+                    </div>
+
+                    <!-- Marital Status -->
+                    <div>
+                        <label for="maritalStatus" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Marital Status
+                        </label>
+                        <select id="maritalStatus" name="maritalStatus" class="form-input w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm">
+                            <option value="Single">Single</option>
+                            <option value="Married">Married</option>
+                            <option value="Widowed">Widowed</option>
+                            <option value="Divorced">Divorced</option>
+                        </select>
+                    </div>
+
+                    <!-- Blood Group -->
+                    <!-- <div>
+                        <label for="bloodGroup" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Blood Group
+                        </label>
+                        <select id="bloodGroup" name="bloodGroup" class="form-input w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm">
+                            <option value="">-- Select --</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div> -->
+
+                    <!-- Mobile Number -->
+                    <div>
+                        <label for="mobile" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Mobile Number <span class="text-red-500">*</span>
+                        </label>
+                        <input type="tel" id="mobile" name="mobile" required maxlength="10" placeholder="10-digit number" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                        <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+                    </div>
+
+                    <!-- Emergency Contact Number -->
+                    <div>
+                        <label for="emergencyMobile" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Emergency Contact <span class="text-red-500">*</span>
+                        </label>
+                        <input type="tel" id="emergencyMobile" name="emergencyMobile" required maxlength="10" placeholder="10-digit number" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                        <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+                    </div>
+
+                    <!-- Emergency Contact Relation -->
+                    <div>
+                        <label for="emergencyRelation" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Relation with Contact
+                        </label>
+                        <input type="text" id="emergencyRelation" name="emergencyRelation" placeholder="e.g., Father, Wife, Brother" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                    </div>
+
+                    <!-- Email Address -->
+                    <!-- <div>
+                        <label for="email" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Email Address <span class="text-slate-400 text-xs">(Optional)</span>
+                        </label>
+                        <input type="email" id="email" name="email" placeholder="name@example.com" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                    </div> -->
+
+                    <!-- Physical Attributes Row -->
+                   <!--  <div>
+                        <label for="idMark" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Identification Mark
+                        </label>
+                        <input type="text" id="idMark" name="idMark" placeholder="e.g., Mole on left cheek" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                    </div> -->
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="height" class="block text-sm font-medium text-slate-700 mb-1.5">
+                                Height (cm)
+                            </label>
+                            <input type="number" id="height" name="height" placeholder="170" min="120" max="220" class="form-input w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label for="weight" class="block text-sm font-medium text-slate-700 mb-1.5">
+                                Weight (kg)
+                            </label>
+                            <input type="number" id="weight" name="weight" placeholder="68" min="35" max="150" class="form-input w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm">
+                        </div>
+                    </div>
+
+                    <!-- Addresses -->
+                    <div class="md:col-span-2 lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-slate-100">
+                        <div>
+                            <label for="presentAddress" class="block text-sm font-medium text-slate-700 mb-1.5">
+                                Present Address <span class="text-red-500">*</span>
+                            </label>
+                            <textarea id="presentAddress" name="presentAddress" rows="3" required placeholder="House No., Street, Area, City, State, PIN" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"></textarea>
+                            <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="permanentAddress" class="block text-sm font-medium text-slate-700">
+                                    Permanent Address <span class="text-red-500">*</span>
+                                </label>
+                                <label class="inline-flex items-center gap-1.5 text-xs font-medium text-lss-navy cursor-pointer">
+                                    <input type="checkbox" id="sameAddress" class="rounded border-slate-300 text-lss-navy focus:ring-lss-navy">
+                                    Same as Present
+                                </label>
+                            </div>
+                            <textarea id="permanentAddress" name="permanentAddress" rows="3" required placeholder="House No., Street, Area, City, State, PIN" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm"></textarea>
+                            <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 3: Qualification & Experience -->
+            <section class="section-card bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50/80 border-b border-slate-200 px-5 sm:px-6 py-4 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-lss-navy text-lss-cream flex items-center justify-center font-bold text-sm shadow-sm">
+                        3
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-lss-navy">Qualification & Experience</h3>
+                        <p class="text-xs text-slate-500">Education and languages known</p>
+                    </div>
+                </div>
+
+                <div class="p-5 sm:p-6 space-y-5">
+                    <!-- Qualification field grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                        <div>
+                            <label for="qualification" class="block text-sm font-medium text-slate-700 mb-1.5">
+                                Highest Qualification <span class="text-red-500">*</span>
+                            </label>
+                            <select id="qualification" name="qualification" required class="form-input w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm">
+                                <option value="">-- Select Qualification --</option>
+                                <option value="Below 10th">Below 10th</option>
+                                <option value="SSLC / 10th Pass">SSLC / 10th Pass</option>
+                                <option value="PUC / 12th Pass">PUC / 12th Pass</option>
+                                <option value="Diploma">Diploma</option>
+                                <option value="Graduate">Graduate</option>
+                                <option value="Ex-Serviceman">Ex-Serviceman</option>
+                            </select>
+                            <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+                        </div>
+                    </div>
+
+                    <!-- Languages are placed in their own full-width row -->
+                    <div class="pt-3 border-t border-slate-100">
+                        <label class="block text-sm font-medium text-slate-700 mb-2">Languages Known</label>
+                        <div class="flex flex-wrap gap-2.5">
+                            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer text-sm">
+                                <input type="checkbox" name="languages" value="English" class="rounded border-slate-300 text-lss-navy focus:ring-lss-navy"> English
+                            </label>
+                            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer text-sm">
+                                <input type="checkbox" name="languages" value="Hindi" class="rounded border-slate-300 text-lss-navy focus:ring-lss-navy"> Hindi
+                            </label>
+                            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer text-sm">
+                                <input type="checkbox" name="languages" value="Kannada" class="rounded border-slate-300 text-lss-navy focus:ring-lss-navy"> Kannada
+                            </label>
+                            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer text-sm">
+                                <input type="checkbox" name="languages" value="Tamil" class="rounded border-slate-300 text-lss-navy focus:ring-lss-navy"> Tamil
+                            </label>
+                            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer text-sm">
+                                <input type="checkbox" name="languages" value="Telugu" class="rounded border-slate-300 text-lss-navy focus:ring-lss-navy"> Telugu
+                            </label>
+                            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer text-sm">
+                                <input type="checkbox" name="languages" value="Malayalam" class="rounded border-slate-300 text-lss-navy focus:ring-lss-navy"> Malayalam
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 4: Compliance & Statutory Number Details -->
+            <section class="section-card bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50/80 border-b border-slate-200 px-5 sm:px-6 py-4 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-lss-navy text-lss-cream flex items-center justify-center font-bold text-sm shadow-sm">
+                        4
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-lss-navy">Compliance & Statutory Details</h3>
+                        <p class="text-xs text-slate-500">KYC numbers, PF/ESIC, and bank details</p>
+                    </div>
+                </div>
+
+                <div class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Aadhaar Number -->
+                    <div>
+                        <label for="aadhaar" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Aadhaar Number <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" id="aadhaar" name="aadhaar" required maxlength="14" placeholder="XXXX XXXX XXXX" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono tracking-wider">
+                        <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+                    </div>
+
+                    <!-- PAN Number -->
+                    <div>
+                        <label for="pan" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            PAN Number
+                        </label>
+                        <input type="text" id="pan" name="pan" maxlength="10" placeholder="ABCDE1234F" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono uppercase tracking-wider">
+                        <p class="error-msg text-xs text-red-600 mt-1 hidden"></p>
+                    </div>
+
+                    <!-- UAN (PF) Number -->
+                    <div>
+                        <label for="uan" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            UAN (PF Number)
+                        </label>
+                        <input type="text" id="uan" name="uan" maxlength="12" placeholder="12-digit UAN" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono">
+                    </div>
+
+                    <!-- ESIC IP Number -->
+                    <div>
+                        <label for="esic" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            ESIC IP Number
+                        </label>
+                        <input type="text" id="esic" name="esic" maxlength="17" placeholder="ESIC Insurance Number" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono">
+                    </div>
+
+                    <!-- Police Verification Status -->
+                    <!-- <div class="md:col-span-2 lg:col-span-2">
+                        <label for="policeVerification" class="block text-sm font-medium text-slate-700 mb-1.5">
+                            Police Verification Status <span class="text-red-500">*</span>
+                        </label>
+                        <select id="policeVerification" name="policeVerification" required class="form-input w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm">
+                            <option value="Pending">Pending (To be initiated)</option>
+                            <option value="Submitted">Submitted (Acknowledgement Available)</option>
+                            <option value="Verified">Verified (Clearance Certificate Received)</option>
+                        </select>
+                    </div> -->
+
+                    <!-- Bank Account Details Divider -->
+                    <div class="md:col-span-2 lg:col-span-3 pt-2 border-t border-slate-100">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Salary Bank Account Details</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div>
+                                <label for="bankAccount" class="block text-sm font-medium text-slate-700 mb-1">Account Number</label>
+                                <input type="text" id="bankAccount" name="bankAccount" placeholder="Account number" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono">
+                            </div>
+                            <div>
+                                <label for="ifsc" class="block text-sm font-medium text-slate-700 mb-1">IFSC Code</label>
+                                <input type="text" id="ifsc" name="ifsc" maxlength="11" placeholder="e.g., SBIN0001234" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono uppercase">
+                            </div>
+                            <div>
+                                <label for="bankName" class="block text-sm font-medium text-slate-700 mb-1">Bank Name</label>
+                                <input type="text" id="bankName" name="bankName" placeholder="e.g., State Bank of India" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                            </div>
+                            <div>
+                                <label for="branchName" class="block text-sm font-medium text-slate-700 mb-1">Branch Name</label>
+                                <input type="text" id="branchName" name="branchName" placeholder="Branch location" class="form-input w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 5: Photo & Document Upload -->
+            <section class="section-card bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-50/80 border-b border-slate-200 px-5 sm:px-6 py-4 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-lss-navy text-lss-cream flex items-center justify-center font-bold text-sm shadow-sm">
+                        5
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-lss-navy">Photo & Document Upload</h3>
+                        <p class="text-xs text-slate-500">Passport-size photograph (Upload or Live Camera)</p>
+                    </div>
+                </div>
+
+                <div class="p-5 sm:p-6 space-y-6">
+                    <!-- Passport Photo Upload & Webcam Area -->
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                        <!-- Preview Box -->
+                        <div class="md:col-span-4 flex flex-col items-center">
+                            <div class="relative w-40 h-48 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center overflow-hidden shadow-inner group" id="photoPreviewBox">
+                                <img id="photoPreview" src="" alt="Passport Preview" class="w-full h-full object-cover hidden">
+                                <div id="photoPlaceholder" class="text-center p-4">
+                                    <svg class="w-10 h-10 text-slate-400 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                    </svg>
+                                    <span class="text-xs font-medium text-slate-500 block">Passport Photo</span>
+                                    <span class="text-[10px] text-slate-400 block mt-0.5">3.5 x 4.5 cm</span>
+                                </div>
+                                <button type="button" id="removePhotoBtn" onclick="removePhoto()" class="hidden absolute top-2 right-2 bg-red-600 text-white p-1 rounded-full shadow hover:bg-red-700 transition" title="Remove Photo">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                                </button>
+                            </div>
+                            <p id="photoError" class="text-xs text-red-600 mt-2 hidden"></p>
+                        </div>
+
+                        <!-- Upload Controls / Webcam -->
+                        <!-- Upload Controls / Webcam -->
+<div class="md:col-span-8 space-y-4">
+
+    <!-- Required Photo Label -->
+    <label for="photoInput" class="block text-sm font-semibold text-slate-700">
+        Upload Guard Photo
+        <span class="text-red-500">*</span>
+        <span class="text-xs text-red-600 font-medium">(Required)</span>
+    </label>
+
+    <div id="dropZone" class="border-2 border-dashed border-indigo-200 bg-indigo-50/40 rounded-2xl p-5 text-center hover:bg-indigo-50 transition cursor-pointer">
+
+        <input
+            type="file"
+            id="photoInput"
+            accept="image/jpeg,image/png,image/webp"
+            class="hidden"
+            required
+        >
+
+        <svg class="w-8 h-8 text-lss-navy mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+        </svg>
+
+        <p class="text-sm font-semibold text-lss-navy">
+            Click to upload or drag & drop photo
+        </p>
+
+        <p class="text-xs text-slate-500 mt-1">
+            JPG, PNG or WEBP · Maximum 5 MB · Clear front-facing portrait.
+        </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3">
+        <button type="button" id="openCameraBtn" onclick="startCamera()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-lss-navy text-white text-sm font-medium hover:bg-lss-indigo shadow-sm transition">
+            <svg class="w-4 h-4 text-lss-cream" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+            </svg>
+            Capture Live Photo
+        </button>
+
+        <span id="cameraStatus" class="text-xs text-slate-500"></span>
+    </div>
+
+    <!-- Live Camera Container (Hidden by default) -->
+    <div id="cameraContainer" class="hidden bg-slate-900 rounded-2xl p-3 space-y-3">
+        <video id="videoStream" autoplay playsinline class="w-full max-h-64 rounded-xl bg-black object-cover"></video>
+
+        <canvas id="photoCanvas" class="hidden"></canvas>
+
+        <div class="flex justify-center gap-3">
+            <button type="button" onclick="capturePhoto()" class="px-5 py-2 rounded-xl bg-lss-cream text-lss-navy font-bold text-sm hover:bg-lss-creamDark transition">
+                Take Snapshot
+            </button>
+
+            <button type="button" onclick="stopCamera()" class="px-4 py-2 rounded-xl bg-white/15 text-white text-sm font-medium hover:bg-white/25 transition">
+                Cancel
+            </button>
+        </div>
+    </div>
+
+</div>
+                    </div>
+
+                    <!-- Optional Document Upload Slots -->
+                    <!-- <div class="pt-4 border-t border-slate-100">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Supporting Documents <span class="font-normal normal-case text-slate-400">(Optional)</span></h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4"> -->
+                            <!-- Aadhaar Upload -->
+                            <!-- <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer transition">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-medium text-slate-700 truncate">Aadhaar Card (Front/Back)</p>
+                                    <p id="aadhaarFileName" class="text-xs text-slate-500 truncate mt-0.5">No file chosen</p>
+                                </div>
+                                <span class="ml-3 flex-shrink-0 text-xs font-semibold text-lss-navy bg-white border border-slate-300 px-3 py-1.5 rounded-lg">Browse</span>
+                                <input type="file" id="aadhaarFile" accept="image/*,.pdf" class="hidden" onchange="updateFileName(this, 'aadhaarFileName')">
+                            </label> -->
+
+                            <!-- Bank Passbook Upload -->
+                            <!-- <label class="flex items-center justify-between p-3.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer transition">
+                                <div class="min-w-0">
+                                    <p class="text-sm font-medium text-slate-700 truncate">Bank Passbook / Cancelled Cheque</p>
+                                    <p id="bankFileName" class="text-xs text-slate-500 truncate mt-0.5">No file chosen</p>
+                                </div>
+                                <span class="ml-3 flex-shrink-0 text-xs font-semibold text-lss-navy bg-white border border-slate-300 px-3 py-1.5 rounded-lg">Browse</span>
+                                <input type="file" id="bankFile" accept="image/*,.pdf" class="hidden" onchange="updateFileName(this, 'bankFileName')">
+                            </label> 
+                        </div>
+                    </div>-->
+
+                    <!-- Declaration -->
+                    <div class="bg-lss-cream/30 border border-lss-creamDark rounded-xl p-4">
+                        <label class="flex items-start gap-3 cursor-pointer">
+                            <input type="checkbox" id="declaration" name="declaration" required class="mt-0.5 rounded border-slate-400 text-lss-navy focus:ring-lss-navy w-4 h-4">
+                            <span class="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                <strong>Declaration:</strong> I hereby declare that all the information provided above is true, complete, and correct to the best of my knowledge.
+                            </span>
+                        </label>
+                        <p id="declarationError" class="text-xs text-red-600 mt-2 ml-7 hidden"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Submit Actions Bar -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                <!-- <p class="text-xs text-slate-500 text-center sm:text-left">
+                    By submitting, a printable ID Card & Onboarding Summary will be generated immediately.
+                </p> -->
+                <div class="flex items-center justify-center gap-3 w-full sm:w-auto sm:ml-auto">
+
+                    <button type="submit" class="w-full sm:w-auto flex-1 sm:flex-none px-7 py-3 rounded-xl bg-lss-navy text-white font-bold text-sm hover:bg-lss-indigo shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+                        <span>Submit</span>
+                        <svg class="w-4 h-4 text-lss-cream" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 text-center text-xs text-slate-500 no-print">
+        <p>&copy; 2026 <strong class="text-lss-navy">Symbiosis Technology Services Pvt. Ltd.</strong> </p>
+    </footer>
+
+   <!-- Printable Summary / ID Card Modal -->
+    <!-- <div id="summaryModal" class="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm hidden flex items-center justify-center p-4 overflow-y-auto">
+        <div id="summaryContent" class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-auto">
+        
+            <div class="bg-slate-100 px-6 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 no-print">
+                <span class="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Onboarding Successful!
+                </span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-lss-navy text-white text-xs font-bold hover:bg-lss-indigo transition">
+                        <svg class="w-4 h-4 text-lss-cream" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                        Print / Save PDF
+                    </button>
+                    <button type="button" onclick="registerNewGuard()" class="px-4 py-2 rounded-lg bg-white border border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">
+                        Register New Guard
+                    </button>
+                    <button type="button" onclick="closeSummaryModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div> -->
+
+            <!-- Printable Document Body -->
+            <!-- <div class="p-6 sm:p-8 space-y-6">
+    
+                <div class="flex items-center justify-between border-b-2 border-lss-navy pb-4">
+                    <div class="flex items-center gap-4">
+                        <svg width="56" height="56" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M60 6 C88 6, 108 16, 108 26 C108 68, 92 94, 60 114 C28 94, 12 68, 12 26 C12 16, 32 6, 60 6 Z" fill="#f3f6b8" stroke="#1e1360" stroke-width="5"/>
+                            <circle cx="60" cy="54" r="21" fill="#ffffff" stroke="#1e1360" stroke-width="2.5"/>
+                            <text x="60" y="61" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="21" fill="#1e1360">LSS</text>
+                            <polygon points="60,84 62.6,90.5 69.5,91 64.2,95.5 65.8,102.2 60,98.6 54.2,102.2 55.8,95.5 50.5,91 57.4,90.5" fill="#1e1360"/>
+                        </svg>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-lss-navy tracking-tight">LUMIERE SECURITY SERVICES</h2>
+                            <p class="text-xs font-bold text-slate-600 tracking-wider">PSARA REG. No. 1658/2022 &bull; SECURITY PERSONNEL ONBOARDING RECORD</p>
+                        </div>
+                    </div>
+                    <div class="text-right hidden sm:block">
+                        <span id="sumEmpId" class="inline-block bg-lss-navy text-lss-cream font-mono font-bold text-sm px-3 py-1 rounded-lg">LSS-2026-001</span>
+                        <p id="sumDate" class="text-[11px] text-slate-500 mt-1">Date: 18 Dec 2026</p>
+                    </div>
+                </div> -->
+
+                <!-- Top Profile & Photo -->
+                <!-- <div class="flex flex-col sm:flex-row gap-6 items-start print-break-inside-avoid">
+                    <div class="w-32 h-40 rounded-xl border-2 border-lss-navy overflow-hidden bg-slate-100 flex-shrink-0 mx-auto sm:mx-0">
+                        <img id="sumPhoto" src="" alt="Guard Photo" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex-1 w-full grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <span class="text-[11px] font-semibold text-slate-400 uppercase block">Full Name</span>
+                            <span id="sumName" class="font-bold text-lss-navy text-base">-</span>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                            <span class="text-[11px] font-semibold text-slate-400 uppercase block">Designation</span>
+                            <span id="sumDesignation" class="font-bold text-slate-800">-</span>
+                        </div>
+                        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 sm:col-span-2">
+                            <span class="text-[11px] font-semibold text-slate-400 uppercase block">Assigned Unit / Site</span>
+                            <span id="sumUnit" class="font-bold text-slate-800">-</span>
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                            <span class="text-[11px] font-semibold text-slate-400 uppercase block">Date of Joining</span>
+                            <span id="sumDoj" class="font-semibold text-slate-800">-</span>
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                            <span class="text-[11px] font-semibold text-slate-400 uppercase block">Shift / Mobile</span>
+                            <span id="sumShiftMobile" class="font-semibold text-slate-800">-</span>
+                        </div>
+                    </div>
+                </div> -->
+
+                <!-- Details Grid -->
+                <!-- <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs print-break-inside-avoid">
+                    <div class="border border-slate-200 rounded-xl p-4 space-y-1.5">
+                        <h4 class="font-bold text-lss-navy uppercase tracking-wider border-b border-slate-100 pb-1.5 mb-2">Personal Information</h4>
+                        <p><span class="text-slate-500">Father/Spouse:</span> <strong id="sumFather">-</strong></p>
+                        <p><span class="text-slate-500">DOB / Age / Gender:</span> <strong id="sumDobGender">-</strong></p>
+                        <p><span class="text-slate-500">Blood Group:</span> <strong id="sumBlood">-</strong></p>
+                        <p><span class="text-slate-500">Qualification:</span> <strong id="sumQual">-</strong></p>
+                        <p><span class="text-slate-500">Address:</span> <strong id="sumAddress">-</strong></p>
+                    </div>
+                    <div class="border border-slate-200 rounded-xl p-4 space-y-1.5">
+                        <h4 class="font-bold text-lss-navy uppercase tracking-wider border-b border-slate-100 pb-1.5 mb-2">Compliance & Statutory</h4>
+                        <p><span class="text-slate-500">Aadhaar No.:</span> <strong id="sumAadhaar" class="font-mono">-</strong></p>
+                        <p><span class="text-slate-500">PAN No.:</span> <strong id="sumPan" class="font-mono">-</strong></p>
+                        <p><span class="text-slate-500">UAN (PF):</span> <strong id="sumUan" class="font-mono">-</strong></p>
+                        <p><span class="text-slate-500">ESIC IP:</span> <strong id="sumEsic" class="font-mono">-</strong></p>
+                        <p><span class="text-slate-500">Police Verification:</span> <strong id="sumPolice">-</strong></p>
+                    </div>
+                </div> -->
+
+                <!-- Signatures -->
+                <!-- <div class="grid grid-cols-2 gap-8 pt-10 mt-6 text-center text-xs text-slate-500 print-break-inside-avoid">
+                    <div class="border-t border-slate-400 pt-2">Signature of Employee</div>
+                    <div class="border-t border-slate-400 pt-2">Authorized Signatory (LSS)</div>
+                </div>
+            </div>
+        </div>
+    </div> -->
+
+    <!-- Submitted Records Drawer -->
+    <div id="recordsDrawer" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden flex justify-end no-print">
+        <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col">
+            <div class="bg-lss-navy text-white px-5 py-4 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-base">Onboarded Personnel</h3>
+                    <p class="text-xs text-indigo-200">Saved locally in this browser</p>
+                </div>
+                <button type="button" onclick="closeRecordsDrawer()" class="p-1.5 rounded-lg hover:bg-white/15 transition" >
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="recordsList" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden no-print">
+        <div class="bg-lss-navy text-white px-4 py-3 rounded-xl shadow-xl border border-lss-cream/30 flex items-center gap-2.5 text-sm font-medium toast-enter">
+            <span id="toastIcon" class="text-lss-cream">✓</span>
+            <span id="toastMessage">Saved successfully</span>
+        </div>
+    </div>
+
+    <script>
+        // --- State & Initialization ---
+        const STORAGE_DRAFT_KEY = 'lss_onboarding_draft_v1';
+        const STORAGE_RECORDS_KEY = 'lss_onboarding_records_v1';
+        let uploadedPhotoDataUrl = '';
+        let mediaStream = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initEmployeeId();
+            setDefaultDoj();
+            loadDraft();
+            renderRecordsCount();
+            setupEventListeners();
+            updateProgress();
+        });
+
+        function initEmployeeId() {
+            const records = getRecords();
+            const nextNum = String(records.length + 1).padStart(3, '0');
+            const id = `LSS-2026-${nextNum}`;
+            document.getElementById('employeeId').value = id;
+            document.getElementById('empIdBadge').textContent = `ID: ${id}`;
+        }
+
+        function setDefaultDoj() {
+            const doj = document.getElementById('doj');
+            if (!doj.value) {
+                const today = new Date().toISOString().split('T')[0];
+                doj.value = today;
+            }
+        }
+
+        function setupEventListeners() {
+            const form = document.getElementById('onboardingForm');
+
+            // Unit Name Custom Toggle
+            document.getElementById('unitName').addEventListener('change', (e) => {
+                const customBox = document.getElementById('customUnitContainer');
+                if (e.target.value === 'Other / Custom') {
+                    customBox.classList.remove('hidden');
+                } else {
+                    customBox.classList.add('hidden');
+                }
+            });
+
+            // DOB to Age calculation
+            document.getElementById('dob').addEventListener('change', (e) => {
+                const dob = new Date(e.target.value);
+                if (!isNaN(dob.getTime())) {
+                    const today = new Date();
+                    let age = today.getFullYear() - dob.getFullYear();
+                    const m = today.getMonth() - dob.getMonth();
+                    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+                    document.getElementById('age').value = age >= 0 ? `${age} Years` : '';
+                }
+            });
+
+            // Same as Present Address
+            document.getElementById('sameAddress').addEventListener('change', (e) => {
+                const present = document.getElementById('presentAddress').value;
+                const permanent = document.getElementById('permanentAddress');
+                if (e.target.checked) {
+                    permanent.value = present;
+                    permanent.readOnly = true;
+                    permanent.classList.add('bg-slate-100');
+                } else {
+                    permanent.readOnly = false;
+                    permanent.classList.remove('bg-slate-100');
+                }
+                saveDraft();
+            });
+            document.getElementById('presentAddress').addEventListener('input', (e) => {
+                if (document.getElementById('sameAddress').checked) {
+                    document.getElementById('permanentAddress').value = e.target.value;
+                }
+            });
+
+            // Experience Radio Toggle
+            document.querySelectorAll('input[name="experienceType"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    const details = document.getElementById('experienceDetails');
+                    if (e.target.value === 'Experienced') {
+                        details.classList.remove('hidden');
+                    } else {
+                        details.classList.add('hidden');
+                    }
+                });
+            });
+
+            // Aadhaar Auto-formatting (XXXX XXXX XXXX)
+            document.getElementById('aadhaar').addEventListener('input', (e) => {
+                let v = e.target.value.replace(/\D/g, '').substring(0, 12);
+                v = v.replace(/(\d{4})(?=\d)/g, '$1 ');
+                e.target.value = v;
+            });
+
+            // PAN Uppercase
+            document.getElementById('pan').addEventListener('input', (e) => {
+                e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').substring(0, 10);
+            });
+
+            // Mobile numbers only digits
+            ['mobile', 'emergencyMobile', 'uan'].forEach(id => {
+                document.getElementById(id).addEventListener('input', (e) => {
+                    e.target.value = e.target.value.replace(/\D/g, '');
+                });
+            });
+
+            // Drag & Drop Photo Upload
+            const dropZone = document.getElementById('dropZone');
+            const photoInput = document.getElementById('photoInput');
+            dropZone.addEventListener('click', () => photoInput.click());
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('border-lss-navy', 'bg-indigo-100/50');
+            });
+            dropZone.addEventListener('dragleave', () => {
+                dropZone.classList.remove('border-lss-navy', 'bg-indigo-100/50');
+            });
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('border-lss-navy', 'bg-indigo-100/50');
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    handlePhotoFile(e.dataTransfer.files[0]);
+                }
+            });
+            photoInput.setAttribute('accept', 'image/jpeg,image/png,image/jpg,image/webp');
+            photoInput.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (file) handlePhotoFile(file);
+            });
+
+            // Auto-save & Progress tracking
+            form.addEventListener('input', () => {
+                updateProgress();
+                saveDraft();
+            });
+            form.addEventListener('change', () => {
+                updateProgress();
+                saveDraft();
+            });
+
+            // Form Submit
+            form.addEventListener('submit', handleFormSubmit);
+        }
+
+        // --- Photo Handling & Webcam ---
+        function handlePhotoFile(file) {
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/webp'];
+            const photoError = document.getElementById('photoError');
+            if (!file || !allowedTypes.includes(file.type)) {
+                photoError.textContent = 'Please choose a JPG, PNG or WEBP image.';
+                photoError.classList.remove('hidden');
+                document.getElementById('photoInput').value = '';
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                photoError.textContent = 'Photo must be 5 MB or smaller.';
+                photoError.classList.remove('hidden');
+                document.getElementById('photoInput').value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (event) => setPhotoPreview(event.target.result);
+            reader.onerror = () => {
+                photoError.textContent = 'Could not read this image. Please try another file.';
+                photoError.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function setPhotoPreview(dataUrl) {
+            uploadedPhotoDataUrl = dataUrl;
+            const img = document.getElementById('photoPreview');
+            img.src = dataUrl;
+            img.classList.remove('hidden');
+            document.getElementById('photoPlaceholder').classList.add('hidden');
+            document.getElementById('removePhotoBtn').classList.remove('hidden');
+            document.getElementById('photoError').classList.add('hidden');
+            updateProgress();
+        }
+
+        function removePhoto() {
+            uploadedPhotoDataUrl = '';
+            document.getElementById('photoPreview').src = '';
+            document.getElementById('photoPreview').classList.add('hidden');
+            document.getElementById('photoPlaceholder').classList.remove('hidden');
+            document.getElementById('removePhotoBtn').classList.add('hidden');
+            document.getElementById('photoInput').value = '';
+            updateProgress();
+        }
+
+        async function startCamera() {
+            const status = document.getElementById('cameraStatus');
+            const container = document.getElementById('cameraContainer');
+            const video = document.getElementById('videoStream');
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                status.textContent = 'Camera not supported in this browser. Please upload a photo.';
+                return;
+            }
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+                video.srcObject = mediaStream;
+                container.classList.remove('hidden');
+                status.textContent = 'Camera active';
+            } catch (err) {
+                status.textContent = 'Camera access denied. Use file upload instead.';
+            }
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('videoStream');
+            const canvas = document.getElementById('photoCanvas');
+            canvas.width = video.videoWidth || 320;
+            canvas.height = video.videoHeight || 240;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            setPhotoPreview(dataUrl);
+            stopCamera();
+            showToast('Photo captured successfully!');
+        }
+
+        function stopCamera() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+            document.getElementById('cameraContainer').classList.add('hidden');
+            document.getElementById('cameraStatus').textContent = '';
+        }
+
+        function updateFileName(input, targetId) {
+            const el = document.getElementById(targetId);
+            el.textContent = input.files && input.files[0] ? input.files[0].name : 'No file chosen';
+        }
+
+        // --- Progress & Validation ---
+        function updateProgress() {
+            const fields = ['unitName', 'designation', 'doj', 'fullName', 'fatherName', 'dob', 'gender', 'mobile', 'emergencyMobile', 'presentAddress', 'permanentAddress', 'qualification', 'aadhaar'];
+            let filled = 0;
+            fields.forEach(id => {
+                if (document.getElementById(id).value.trim() !== '') filled++;
+            });
+            if (uploadedPhotoDataUrl) filled++;
+            if (document.getElementById('declaration').checked) filled++;
+            
+            const pct = Math.min(100, Math.round((filled / (fields.length + 2)) * 100));
+            document.getElementById('progressBar').style.width = `${Math.max(10, pct)}%`;
+            document.getElementById('progressText').textContent = `Completion: ${pct}%`;
+        }
+
+        function validateForm() {
+            let valid = true;
+            const showErr = (id, msg) => {
+                const input = document.getElementById(id);
+                const err = input.parentElement.querySelector('.error-msg');
+                if (input) input.classList.add('error');
+                if (err) { err.textContent = msg; err.classList.remove('hidden'); }
+                valid = false;
+            };
+            const clearErr = (id) => {
+                const input = document.getElementById(id);
+                const err = input.parentElement.querySelector('.error-msg');
+                if (input) input.classList.remove('error');
+                if (err) { err.textContent = ''; err.classList.add('hidden'); }
+            };
+
+            const requiredIds = [
+                { id: 'unitName', msg: 'Please select a deployment unit.' },
+                { id: 'designation', msg: 'Please select a designation.' },
+                { id: 'doj', msg: 'Date of joining is required.' },
+                { id: 'fullName', msg: 'Full name is required.' },
+                { id: 'fatherName', msg: "Father's/Spouse's name is required." },
+                { id: 'dob', msg: 'Date of birth is required.' },
+                { id: 'gender', msg: 'Please select gender.' },
+                { id: 'presentAddress', msg: 'Present address is required.' },
+                { id: 'permanentAddress', msg: 'Permanent address is required.' },
+                { id: 'qualification', msg: 'Please select qualification.' }
+            ];
+
+            requiredIds.forEach(item => {
+                const val = document.getElementById(item.id).value.trim();
+                if (!val) showErr(item.id, item.msg);
+                else clearErr(item.id);
+            });
+
+            if (document.getElementById('unitName').value === 'Other / Custom') {
+                if (!document.getElementById('customUnitName').value.trim()) {
+                    showErr('customUnitName', 'Please enter custom unit name.');
+                } else clearErr('customUnitName');
+            }
+
+            // Mobile Validation
+            const mobile = document.getElementById('mobile').value.trim();
+            if (!/^\d{10}$/.test(mobile)) showErr('mobile', 'Enter a valid 10-digit mobile number.');
+            else clearErr('mobile');
+
+            const emMobile = document.getElementById('emergencyMobile').value.trim();
+            if (!/^\d{10}$/.test(emMobile)) showErr('emergencyMobile', 'Enter a valid 10-digit emergency number.');
+            else clearErr('emergencyMobile');
+
+            // Aadhaar Validation
+            const aadhaarDigits = document.getElementById('aadhaar').value.replace(/\D/g, '');
+            if (aadhaarDigits.length !== 12) showErr('aadhaar', 'Aadhaar must be exactly 12 digits.');
+            else clearErr('aadhaar');
+
+            // PAN Optional Validation
+            const pan = document.getElementById('pan').value.trim();
+            if (pan && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(pan)) {
+                showErr('pan', 'Invalid PAN format (e.g., ABCDE1234F).');
+            } else clearErr('pan');
+
+            // Mandatory Photo Validation
+            const photoError = document.getElementById('photoError');
+            const photoPreviewBox = document.getElementById('photoPreviewBox');
+            if (!uploadedPhotoDataUrl || !uploadedPhotoDataUrl.trim()) {
+                photoError.textContent = 'Please upload your photo before submitting.';
+                photoError.classList.remove('hidden');
+                photoPreviewBox.classList.add('border-red-500');
+                valid = false;
+            } else {
+                photoError.textContent = '';
+                photoError.classList.add('hidden');
+                photoPreviewBox.classList.remove('border-red-500');
+            }
+
+            // Declaration
+            const declErr = document.getElementById('declarationError');
+            if (!document.getElementById('declaration').checked) {
+                declErr.textContent = 'You must accept the declaration to proceed.';
+                declErr.classList.remove('hidden');
+                valid = false;
+            } else {
+                declErr.classList.add('hidden');
+            }
+
+            return valid;
+        }
+
+        // --- Submit & Summary ---
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            if (!validateForm()) {
+                // Give the required photo message priority when no photo is selected.
+                if (!uploadedPhotoDataUrl || !uploadedPhotoDataUrl.trim()) {
+                    showToast('Please upload your photo before submitting.', '!');
+                    document.getElementById('photoPreviewBox').scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+                    return;
+                }
+
+                showToast('Please fix the highlighted errors before submitting.', '!');
+                const firstErr = document.querySelector('.error');
+                if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            const unitVal = document.getElementById('unitName').value === 'Other / Custom'
+                ? document.getElementById('customUnitName').value.trim()
+                : document.getElementById('unitName').value;
+
+            const record = {
+                employeeId: document.getElementById('employeeId').value,
+                unitName: unitVal,
+                designation: document.getElementById('designation').value,
+                doj: document.getElementById('doj').value,
+                shift: document.querySelector('input[name="shift"]:checked')?.value || 'Not specified',
+                fullName: document.getElementById('fullName').value.trim(),
+                fatherName: document.getElementById('fatherName').value.trim(),
+                dob: document.getElementById('dob').value,
+                age: document.getElementById('age').value,
+                gender: document.getElementById('gender').value,
+                bloodGroup: document.getElementById('bloodGroup')?.value || 'N/A',
+                mobile: document.getElementById('mobile').value.trim(),
+                presentAddress: document.getElementById('presentAddress').value.trim(),
+                qualification: document.getElementById('qualification').value,
+                aadhaar: document.getElementById('aadhaar').value.trim(),
+                pan: document.getElementById('pan').value.trim() || 'N/A',
+                uan: document.getElementById('uan').value.trim() || 'N/A',
+                esic: document.getElementById('esic').value.trim() || 'N/A',
+                policeVerification: document.getElementById('policeVerification')?.value || 'Not provided',
+                photo: uploadedPhotoDataUrl || 'https://placehold.co/200x240/e2e8f0/1e1360?text=No+Photo',
+                submittedAt: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+            };
+
+            const records = getRecords();
+            records.unshift(record);
+            // Save the submitted record, then prepare the next registration.
+            localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(records));
+            localStorage.removeItem(STORAGE_DRAFT_KEY);
+
+            renderRecordsCount();
+
+            // Clear the form and immediately generate the next employee ID.
+            document.getElementById('onboardingForm').reset();
+            removePhoto();
+            stopCamera();
+
+            // Reset conditional fields and validation messages.
+            document.getElementById('customUnitContainer').classList.add('hidden');
+            document.querySelectorAll('.error-msg').forEach(error => {
+                error.textContent = '';
+                error.classList.add('hidden');
+            });
+            document.querySelectorAll('.form-input.error').forEach(input => {
+                input.classList.remove('error');
+            });
+            document.getElementById('declarationError').classList.add('hidden');
+            document.getElementById('permanentAddress').readOnly = false;
+            document.getElementById('permanentAddress').classList.remove('bg-slate-100');
+
+            setDefaultDoj();
+            initEmployeeId();
+            updateProgress();
+
+            showToast(`Submitted successfully! Next Employee ID: ${document.getElementById('employeeId').value}`);
+        }
+
+        function populateSummaryModal(r) {
+            document.getElementById('sumEmpId').textContent = r.employeeId;
+            document.getElementById('sumDate').textContent = `Date: ${r.submittedAt}`;
+            document.getElementById('sumPhoto').src = r.photo;
+            document.getElementById('sumName').textContent = r.fullName;
+            document.getElementById('sumDesignation').textContent = r.designation;
+            document.getElementById('sumUnit').textContent = r.unitName;
+            document.getElementById('sumDoj').textContent = r.doj;
+            document.getElementById('sumShiftMobile').textContent = `${r.shift} | ${r.mobile}`;
+            document.getElementById('sumFather').textContent = r.fatherName;
+            document.getElementById('sumDobGender').textContent = `${r.dob} (${r.age}) / ${r.gender}`;
+            document.getElementById('sumBlood').textContent = r.bloodGroup;
+            document.getElementById('sumQual').textContent = r.qualification;
+            document.getElementById('sumAddress').textContent = r.presentAddress;
+            document.getElementById('sumAadhaar').textContent = r.aadhaar;
+            document.getElementById('sumPan').textContent = r.pan;
+            document.getElementById('sumUan').textContent = r.uan;
+            document.getElementById('sumEsic').textContent = r.esic;
+            document.getElementById('sumPolice').textContent = r.policeVerification;
+        }
+
+        function closeSummaryModal() {
+            document.getElementById('summaryModal').classList.add('hidden');
+        }
+
+        function registerNewGuard() {
+            closeSummaryModal();
+            document.getElementById('onboardingForm').reset();
+            removePhoto();
+            setDefaultDoj();
+            initEmployeeId();
+            updateProgress();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- Draft & LocalStorage ---
+        function saveDraft(showNotification = false) {
+            const data = {};
+            const form = document.getElementById('onboardingForm');
+            new FormData(form).forEach((val, key) => { data[key] = val; });
+            localStorage.setItem(STORAGE_DRAFT_KEY, JSON.stringify(data));
+            if (showNotification) showToast('Draft saved to browser.');
+        }
+
+        function loadDraft() {
+            const raw = localStorage.getItem(STORAGE_DRAFT_KEY);
+            if (!raw) return;
+            try {
+                const data = JSON.parse(raw);
+                Object.keys(data).forEach(key => {
+                    const el = document.querySelector(`[name="${key}"]`);
+                    if (el && el.type !== 'radio' && el.type !== 'checkbox' && el.type !== 'file') {
+                        el.value = data[key];
+                    }
+                });
+            } catch (e) {}
+        }
+
+        function resetFormPrompt() {
+            document.getElementById('onboardingForm').reset();
+            localStorage.removeItem(STORAGE_DRAFT_KEY);
+            removePhoto();
+            setDefaultDoj();
+            initEmployeeId();
+            updateProgress();
+            showToast('Form cleared.');
+        }
+
+        function getRecords() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_RECORDS_KEY) || '[]');
+            } catch {
+                return [];
+            }
+        }
+
+        function renderRecordsCount() {
+            const badge = document.getElementById('recordsCountBadge');
+            if (badge) badge.textContent = getRecords().length;
+        }
+
+        function openRecordsDrawer() {
+            const records = getRecords();
+            const list = document.getElementById('recordsList');
+            if (records.length === 0) {
+                list.innerHTML = `<div class="text-center py-12 text-slate-400 text-sm">No onboarded records yet.</div>`;
+            } else {
+                list.innerHTML = records.map((r, i) => `
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+                        <img src="${r.photo}" class="w-12 h-14 object-cover rounded-lg border border-slate-200 flex-shrink-0" alt="">
+                        <div class="min-w-0 flex-1">
+                            <p class="font-bold text-sm text-lss-navy truncate">${r.fullName}</p>
+                            <p class="text-xs text-slate-600 truncate">${r.designation}</p>
+                            <p class="text-[11px] text-slate-400 truncate">${r.employeeId} &bull; ${r.unitName}</p>
+                        </div>
+                        <button type="button" onclick='viewSavedRecord(${i})' class="text-xs font-semibold text-lss-navy bg-lss-cream/60 px-2.5 py-1.5 rounded-lg hover:bg-lss-cream transition">
+                            View
+                        </button>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('recordsDrawer').classList.remove('hidden');
+        }
+
+        function viewSavedRecord(index) {
+            const r = getRecords()[index];
+            if (r) {
+                closeRecordsDrawer();
+                populateSummaryModal(r);
+                document.getElementById('summaryModal').classList.remove('hidden');
+            }
+        }
+
+        function closeRecordsDrawer() {
+            document.getElementById('recordsDrawer').classList.add('hidden');
+        }
+
+        function showToast(msg, icon = '✓') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = msg;
+            document.getElementById('toastIcon').textContent = icon;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+    </script>
+</body>
+</html>
